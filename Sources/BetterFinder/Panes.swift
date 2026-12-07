@@ -7,6 +7,7 @@ import SwiftUI
 struct SidebarView: View {
     @ObservedObject var tab: BrowserTab
     @EnvironmentObject var state: AppState
+    @ObservedObject private var shares = NetworkShares.shared
 
     var body: some View {
         List(selection: Binding<Location?>(
@@ -32,6 +33,23 @@ struct SidebarView: View {
             Section("Locations") {
                 ForEach(state.locations, id: \.self) { url in row(url, pinned: false) }
             }
+            Section("Network") {
+                ForEach(shares.saved) { share in ShareRow(share: share, tab: tab) }
+                ForEach(shares.otherMounted, id: \.key) { m in
+                    SidebarRow(url: m.mount)
+                        .tag(Location.folder(m.mount))
+                        .contextMenu {
+                            Button("Keep Connected (Reconnect Automatically)") { NetworkShares.shared.save(m.url, autoReconnect: true) }
+                            Button("Open in New Tab") { state.openInNewTab(m.mount) }
+                        }
+                }
+                Button { shares.showConnectDialog = true } label: {
+                    Label("Connect to Share…", systemImage: "plus.circle")
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+                .help("Connect to a Windows or SMB file share (⌘K)")
+            }
         }
         .listStyle(.sidebar)
     }
@@ -46,6 +64,69 @@ struct SidebarView: View {
                 Button("Copy Path") { state.copyPath([url]) }
                 Button("Show in Finder") { state.revealInFinder([url]) }
             }
+    }
+}
+
+struct ShareRow: View {
+    let share: SavedShare
+    @ObservedObject var tab: BrowserTab
+    @ObservedObject private var shares = NetworkShares.shared
+    @EnvironmentObject var state: AppState
+
+    var body: some View {
+        let st = shares.status[share.id] ?? .disconnected
+        let content = HStack(spacing: 6) {
+            Label(share.name, systemImage: "externaldrive.connected.to.line.below")
+            Spacer(minLength: 0)
+            indicator(st)
+        }
+        .help(share.windowsPath + " — " + description(st))
+        .contextMenu {
+            Button("Open in New Tab") { shares.open(share, inNewTab: true) }
+            if st.mountPoint != nil {
+                Button("Disconnect") { shares.disconnect(share) }
+            } else {
+                Button(st == .needsSignIn ? "Sign In & Connect…" : "Connect") { shares.open(share) }
+            }
+            Toggle("Reconnect Automatically", isOn: Binding(get: { share.autoReconnect }, set: { shares.setAutoReconnect(share, $0) }))
+            Divider()
+            Button("Copy Windows Path (\(share.windowsPath))") {
+                NSPasteboard.general.clearContents(); NSPasteboard.general.setString(share.windowsPath, forType: .string)
+            }
+            Button("Copy smb:// Address") {
+                NSPasteboard.general.clearContents(); NSPasteboard.general.setString(share.url, forType: .string)
+            }
+            Divider()
+            Button("Remove from Sidebar") { shares.remove(share) }
+        }
+        if let m = st.mountPoint {
+            content.tag(Location.folder(m))
+        } else {
+            content
+                .contentShape(Rectangle())
+                .onTapGesture { shares.open(share) }
+        }
+    }
+
+    @ViewBuilder
+    private func indicator(_ st: ShareStatus) -> some View {
+        switch st {
+        case .connected: Circle().fill(Color.green).frame(width: 7, height: 7)
+        case .connecting: ProgressView().controlSize(.mini)
+        case .needsSignIn: Image(systemName: "key.fill").font(.system(size: 9)).foregroundStyle(.orange)
+        case .failed: Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 9)).foregroundStyle(.orange)
+        case .disconnected: Circle().strokeBorder(Color.secondary, lineWidth: 1).frame(width: 7, height: 7)
+        }
+    }
+
+    private func description(_ st: ShareStatus) -> String {
+        switch st {
+        case .connected: return "Connected"
+        case .connecting: return "Connecting…"
+        case .needsSignIn: return "Click to sign in"
+        case .failed(let m): return m
+        case .disconnected: return share.autoReconnect ? "Not connected — will reconnect automatically" : "Not connected — click to connect"
+        }
     }
 }
 

@@ -178,7 +178,7 @@ struct AddressBar: View {
         HStack(spacing: 0) {
             Image(systemName: tab.location.symbol).foregroundStyle(.secondary).font(.system(size: 12)).padding(.trailing, 6)
             if state.isEditingAddress {
-                TextField("Type a path, e.g. ~/Documents/Projects", text: $text)
+                TextField("Type a path, e.g. ~/Documents or \\\\server\\share", text: $text)
                     .textFieldStyle(.plain)
                     .focused($focused)
                     .onSubmit(go)
@@ -227,6 +227,13 @@ struct AddressBar: View {
 
     private func go() {
         let raw = text.trimmingCharacters(in: .whitespaces)
+        if NetworkShares.looksLikeShareAddress(raw), let p = NetworkShares.parse(raw) {
+            let shares = NetworkShares.shared
+            let share = shares.saved.first { $0.id == NetworkShares.key(for: p.share) } ?? shares.save(p.share, autoReconnect: true)
+            state.isEditingAddress = false
+            shares.open(share, subpath: p.subpath)
+            return
+        }
         let expanded = (raw as NSString).expandingTildeInPath
         var isDir: ObjCBool = false
         if FileManager.default.fileExists(atPath: expanded, isDirectory: &isDir) {
@@ -455,6 +462,7 @@ struct CommandBar: View {
         }
         entries += [
             .separator,
+            .item("Connect to Network Share…   ⌘K", symbol: "server.rack") { NetworkShares.shared.showConnectDialog = true },
             .item("Bring In Open Finder Windows as Tabs", symbol: "macwindow.on.rectangle") { state.importFinderWindows() },
         ]
         PopupMenu.show(entries)

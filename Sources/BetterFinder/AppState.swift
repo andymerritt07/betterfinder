@@ -156,8 +156,9 @@ final class AppState: ObservableObject {
         var list: [URL] = [URL(fileURLWithPath: "/Applications")]
         let icloud = home.appendingPathComponent("Library/Mobile Documents/com~apple~CloudDocs")
         if fm.fileExists(atPath: icloud.path) { list.insert(icloud, at: 0) }
-        let vols = fm.mountedVolumeURLs(includingResourceValuesForKeys: nil, options: [.skipHiddenVolumes]) ?? []
-        list += vols
+        let vols = fm.mountedVolumeURLs(includingResourceValuesForKeys: [.volumeIsLocalKey], options: [.skipHiddenVolumes]) ?? []
+        // Network shares get their own sidebar section.
+        list += vols.filter { (try? $0.resourceValues(forKeys: [.volumeIsLocalKey]).volumeIsLocal) != false }
         return list
     }
 

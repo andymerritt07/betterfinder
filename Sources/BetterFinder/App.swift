@@ -26,6 +26,7 @@ struct BetterFinderApp: App {
 
 struct ContentView: View {
     @EnvironmentObject var state: AppState
+    @ObservedObject private var shares = NetworkShares.shared
     @Environment(\.undoManager) private var undoManager
     @Environment(\.openWindow) private var openWindow
 
@@ -64,6 +65,7 @@ struct ContentView: View {
         } message: {
             Text((state.finderImport ?? []).map(Fmt.abbreviatedPath).joined(separator: "\n"))
         }
+        .sheet(isPresented: $shares.showConnectDialog) { ConnectServerSheet() }
         .sheet(item: Binding(get: { state.organizeFolder.map(IdentifiedURL.init) }, set: { state.organizeFolder = $0?.url })) { f in
             OrganizeSheet(folder: f.url).environmentObject(state)
         }
@@ -104,7 +106,11 @@ struct AppCommands: Commands {
             Divider()
             Button("Close Tab  (⌘W)") { state.closeTab() }
             Divider()
+            Button("Connect to Network Share…") { NetworkShares.shared.showConnectDialog = true }.keyboardShortcut("k")
             Button("Bring In Open Finder Windows as Tabs") { state.importFinderWindows() }
+        }
+        CommandGroup(after: .appSettings) {
+            OpenAtLoginToggle()
         }
         CommandMenu("Go") {
             Button("Back") { state.current.goBack() }.keyboardShortcut("[")
@@ -158,6 +164,7 @@ struct AppCommands: Commands {
         ⌘C / ⌘X / ⌘V  Copy / cut / paste files      ⌘D  Duplicate
         ⌘⌫ or Delete  Move to Trash      ⌘Z  Undo any file change
         ⇧⌘N  New folder      ⌥⌘O  Organize this folder
+        ⌘K  Connect to a network share (or type \\\\server\\share in the address bar)
         """
         alert.runModal()
     }
@@ -185,6 +192,9 @@ struct MenuBarContent: View {
         Button("Recent Files") { state.newTab(.recents); state.showMainWindow() }
         Button("Bring In Open Finder Windows as Tabs") { state.importFinderWindows(); state.showMainWindow() }
         Divider()
+        NetworkMenuItems()
+        Divider()
+        OpenAtLoginToggle()
         Button("Quit BetterFinder") { NSApp.terminate(nil) }
     }
 }
@@ -200,6 +210,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, QLPreviewPanelDataSour
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             MainActor.assumeIsolated { (self?.handle(event) ?? false) ? nil : event }
         }
+        MainActor.assumeIsolated { NetworkShares.shared.start() }
         HotKey.register { MainActor.assumeIsolated { AppState.shared.showMainWindow() } }
         NSApp.activate(ignoringOtherApps: true)
     }
@@ -311,5 +322,24 @@ enum HotKey {
         }, 1, &spec, nil, nil)
         let id = EventHotKeyID(signature: OSType(0x4246_4E44), id: 1)
         RegisterEventHotKey(UInt32(kVK_ANSI_E), UInt32(cmdKey | optionKey), id, GetApplicationEventTarget(), 0, &ref)
+    }
+}
+
+struct OpenAtLoginToggle: View {
+    @ObservedObject private var shares = NetworkShares.shared
+    var body: some View {
+        Toggle("Open at Login (keeps shares connected)", isOn: Binding(get: { shares.openAtLogin }, set: { shares.setOpenAtLogin($0) }))
+    }
+}
+
+struct NetworkMenuItems: View {
+    @ObservedObject private var shares = NetworkShares.shared
+    var body: some View {
+        Text("Network Shares")
+        ForEach(shares.saved) { share in
+            let st = shares.status[share.id] ?? .disconnected
+            Button((st.mountPoint != nil ? "● " : "○ ") + share.windowsPath) { shares.open(share, inNewTab: true) }
+        }
+        Button("Connect to Share…") { AppState.shared.showMainWindow(); shares.showConnectDialog = true }
     }
 }

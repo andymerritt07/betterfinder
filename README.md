@@ -28,6 +28,10 @@ Requires macOS 14+ and the Xcode command-line tools (no full Xcode needed).
 - **Organize assistant (✨):** finds duplicates, old installers, screenshots, stale files, and loose
   files to sort by type. You review everything first, deletions go to the Trash, and ⌘Z undoes it all.
 - **Frequently Used** folders are learned from how you navigate.
+- **Network shares that stay connected:** press ⌘K (or type `\\server\share` in the address bar).
+  Saved shares appear under **Network** in the sidebar with a status dot, and reconnect on their own
+  after sleep, Wi-Fi changes, or a dropped connection, using the password saved in your Keychain.
+  Turn on **Open at Login** (BetterFinder menu or menu bar icon) so they come back after a restart.
 - **Bring in Finder windows:** opens your current Finder windows as tabs (and optionally closes them).
 
 All file operations (move, rename, trash, paste, organize) can be undone with ⌘Z.
