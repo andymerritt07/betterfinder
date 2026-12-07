@@ -24,6 +24,7 @@ struct BrowserView: View {
 }
 
 struct ContentArea: View {
+    @Environment(\.appTheme) private var theme
     @ObservedObject var tab: BrowserTab
     @EnvironmentObject var state: AppState
     @AppStorage("dismissedTidyBanners") private var dismissedBanners = ""
@@ -48,7 +49,7 @@ struct ContentArea: View {
                 }
             }
         }
-        .background(Color(nsColor: .textBackgroundColor))
+        .background(theme.content)
     }
 
     private func banner(symbol: String, text: String, tint: Color) -> some View {
@@ -123,6 +124,7 @@ private enum Col {
 }
 
 struct DetailsView: View {
+    @Environment(\.appTheme) private var theme
     @ObservedObject var tab: BrowserTab
     @ObservedObject private var folderColors = FolderColors.shared
     @EnvironmentObject var state: AppState
@@ -150,7 +152,8 @@ struct DetailsView: View {
                 }
             }
             .listStyle(.inset)
-            .alternatingRowBackgrounds(tab.prefs.grouping == .none ? .enabled : .disabled)
+            .alternatingRowBackgrounds(tab.prefs.grouping == .none && theme.id == "system" ? .enabled : .disabled)
+            .scrollContentBackground(theme.id == "system" ? .automatic : .hidden)
             .contextMenu(forSelectionType: URL.self) { urls in
                 if urls.isEmpty { BackgroundMenu(tab: tab) } else { ItemMenu(tab: tab, urls: Array(urls)) }
             } primaryAction: { urls in
@@ -245,6 +248,7 @@ struct FolderDropTarget: ViewModifier {
 // MARK: - Icon view
 
 struct IconGridView: View {
+    @Environment(\.appTheme) private var theme
     @ObservedObject var tab: BrowserTab
     @ObservedObject private var folderColors = FolderColors.shared
     @EnvironmentObject var state: AppState
@@ -271,7 +275,7 @@ struct IconGridView: View {
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
         .background(
-            Color(nsColor: .textBackgroundColor)
+            theme.content
                 .contentShape(Rectangle())
                 .onTapGesture { tab.selection = [] }
         )

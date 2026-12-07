@@ -26,6 +26,7 @@ struct BetterFinderApp: App {
 
 struct ContentView: View {
     @EnvironmentObject var state: AppState
+    @ObservedObject private var themes = ThemeStore.shared
     @ObservedObject private var shares = NetworkShares.shared
     @Environment(\.undoManager) private var undoManager
     @Environment(\.openWindow) private var openWindow
@@ -39,6 +40,7 @@ struct ContentView: View {
                 .id(state.current.id)
         }
         .navigationTitle(state.current.title)
+        .themed(themes.theme)
         .overlay(alignment: .bottom) { toastView }
         .onAppear {
             state.undoManager = undoManager
@@ -134,6 +136,8 @@ struct AppCommands: Commands {
                 .keyboardShortcut("p", modifiers: [.command, .option])
             Button(state.showHidden ? "Hide Hidden Files" : "Show Hidden Files") { state.showHidden.toggle() }
                 .keyboardShortcut(".", modifiers: [.command, .shift])
+            Divider()
+            Menu("Color Theme") { ThemeMenuItems() }
             Divider()
         }
         CommandMenu("Organize") {

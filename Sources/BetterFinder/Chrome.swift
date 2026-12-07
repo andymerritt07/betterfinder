@@ -41,6 +41,7 @@ enum PopupMenu {
 // MARK: - Tab strip
 
 struct TabStrip: View {
+    @Environment(\.appTheme) private var theme
     @EnvironmentObject var state: AppState
 
     var body: some View {
@@ -63,11 +64,12 @@ struct TabStrip: View {
         .padding(.horizontal, 8)
         .padding(.top, 4)
         .frame(height: 34)
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background(theme.window)
     }
 }
 
 struct TabButton: View {
+    @Environment(\.appTheme) private var theme
     @ObservedObject var tab: BrowserTab
     let isSelected: Bool
     @EnvironmentObject var state: AppState
@@ -91,7 +93,7 @@ struct TabButton: View {
         .frame(minWidth: 110, maxWidth: 200, minHeight: 28)
         .background(
             RoundedRectangle(cornerRadius: 7)
-                .fill(isSelected ? Color(nsColor: .controlBackgroundColor) : (hovering || dropTargeted ? Color.primary.opacity(0.06) : .clear))
+                .fill(isSelected ? theme.chrome : (hovering || dropTargeted ? Color.primary.opacity(0.06) : .clear))
                 .shadow(color: .black.opacity(isSelected ? 0.12 : 0), radius: 1, y: 0.5)
         )
         .contentShape(Rectangle())
@@ -120,6 +122,7 @@ struct TabButton: View {
 // MARK: - Navigation bar: back / forward / up, address bar, search
 
 struct NavigationBar: View {
+    @Environment(\.appTheme) private var theme
     @ObservedObject var tab: BrowserTab
     @EnvironmentObject var state: AppState
 
@@ -134,7 +137,7 @@ struct NavigationBar: View {
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 6)
-        .background(Color(nsColor: .controlBackgroundColor))
+        .background(theme.chrome)
     }
 
     private func navButton(_ symbol: String, _ help: String, enabled: Bool, action: @escaping () -> Void) -> some View {
@@ -169,6 +172,7 @@ struct HoverButtonStyle: ButtonStyle {
 }
 
 struct AddressBar: View {
+    @Environment(\.appTheme) private var theme
     @ObservedObject var tab: BrowserTab
     @EnvironmentObject var state: AppState
     @State private var text = ""
@@ -221,7 +225,7 @@ struct AddressBar: View {
         }
         .padding(.horizontal, 8)
         .frame(height: 28)
-        .background(RoundedRectangle(cornerRadius: 7).fill(Color(nsColor: .textBackgroundColor)))
+        .background(RoundedRectangle(cornerRadius: 7).fill(theme.field))
         .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(focused ? Color.accentColor : Color.primary.opacity(0.12), lineWidth: focused ? 2 : 1))
     }
 
@@ -319,6 +323,7 @@ struct CrumbChevron: View {
 }
 
 struct SearchBox: View {
+    @Environment(\.appTheme) private var theme
     @ObservedObject var tab: BrowserTab
     @EnvironmentObject var state: AppState
     @FocusState private var focused: Bool
@@ -341,7 +346,7 @@ struct SearchBox: View {
         }
         .padding(.horizontal, 8)
         .frame(height: 28)
-        .background(RoundedRectangle(cornerRadius: 7).fill(Color(nsColor: .textBackgroundColor)))
+        .background(RoundedRectangle(cornerRadius: 7).fill(theme.field))
         .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(focused ? Color.accentColor : Color.primary.opacity(0.12), lineWidth: focused ? 2 : 1))
         .help("Search this folder and everything inside it. Try: “pdfs last week”, “photos bigger than 5mb”, “invoice 2024” (⌘F)")
         .onChange(of: state.focusSearchToken) { _, _ in focused = true }
@@ -351,6 +356,7 @@ struct SearchBox: View {
 // MARK: - Command bar (Windows-style, every action visible and labeled)
 
 struct CommandBar: View {
+    @Environment(\.appTheme) private var theme
     @ObservedObject var tab: BrowserTab
     @EnvironmentObject var state: AppState
 
@@ -414,12 +420,13 @@ struct CommandBar: View {
             .disabled(!inFolder)
             .help("Get suggestions to tidy this folder: duplicates, old installers, screenshots, loose files")
             Spacer(minLength: 8)
+            ThemeButton()
             CommandButton("More", symbol: "ellipsis.circle", menu: true) { showMore(sel) }
             CommandButton("Details", symbol: "sidebar.right", enabled: true, highlighted: state.showPreview) { state.showPreview.toggle() }
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
-        .background(Color(nsColor: .controlBackgroundColor))
+        .background(theme.chrome)
     }
 
     private var divider: some View {
@@ -503,6 +510,7 @@ struct CommandButton: View {
 // MARK: - Status bar
 
 struct StatusBar: View {
+    @Environment(\.appTheme) private var theme
     @ObservedObject var tab: BrowserTab
     @EnvironmentObject var state: AppState
 
@@ -530,7 +538,7 @@ struct StatusBar: View {
         .font(.system(size: 11))
         .padding(.horizontal, 10)
         .frame(height: 26)
-        .background(Color(nsColor: .controlBackgroundColor))
+        .background(theme.chrome)
     }
 
     private var freeSpace: String? {
@@ -538,5 +546,16 @@ struct StatusBar: View {
               let v = try? u.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]),
               let cap = v.volumeAvailableCapacityForImportantUsage else { return nil }
         return Fmt.size(cap)
+    }
+}
+
+/// Opens the theme picker.
+struct ThemeButton: View {
+    @State private var showing = false
+
+    var body: some View {
+        CommandButton("Theme", symbol: "paintpalette", menu: true) { showing.toggle() }
+            .help("Change BetterFinder's color theme")
+            .popover(isPresented: $showing, arrowEdge: .bottom) { ThemePicker() }
     }
 }

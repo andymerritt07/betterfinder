@@ -5,6 +5,7 @@ import SwiftUI
 // MARK: - Sidebar
 
 struct SidebarView: View {
+    @Environment(\.appTheme) private var theme
     @ObservedObject var tab: BrowserTab
     @EnvironmentObject var state: AppState
     @ObservedObject private var shares = NetworkShares.shared
@@ -52,6 +53,7 @@ struct SidebarView: View {
             }
         }
         .listStyle(.sidebar)
+        .modifier(SidebarBackground(color: theme.sidebar))
     }
 
     private func row(_ url: URL, pinned: Bool) -> some View {
@@ -160,6 +162,7 @@ struct SidebarRow: View {
 // MARK: - Preview / details pane
 
 struct PreviewPane: View {
+    @Environment(\.appTheme) private var theme
     @ObservedObject var tab: BrowserTab
     @EnvironmentObject var state: AppState
 
@@ -178,7 +181,7 @@ struct PreviewPane: View {
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .background(Color(nsColor: .controlBackgroundColor))
+        .background(theme.chrome)
     }
 
     private func multi(_ sel: [FileItem]) -> some View {
@@ -234,6 +237,7 @@ struct PreviewPane: View {
 }
 
 struct ItemPreview: View {
+    @Environment(\.appTheme) private var theme
     let item: FileItem
     @EnvironmentObject var state: AppState
     @State private var textPreview: String?
@@ -272,7 +276,7 @@ struct ItemPreview: View {
                     .textSelection(.enabled)
                     .padding(8)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: 6).fill(Color(nsColor: .textBackgroundColor)))
+                    .background(RoundedRectangle(cornerRadius: 6).fill(theme.field))
             }
         }
         .task(id: item.url) { await loadExtras() }
@@ -318,5 +322,17 @@ struct InfoRow: View {
             Spacer(minLength: 0)
         }
         .font(.callout)
+    }
+}
+
+/// Paints a themed sidebar; with no color, keeps the standard translucent one.
+struct SidebarBackground: ViewModifier {
+    let color: Color?
+    func body(content: Content) -> some View {
+        if let color {
+            content.scrollContentBackground(.hidden).background(color)
+        } else {
+            content
+        }
     }
 }
