@@ -111,6 +111,9 @@ struct AppCommands: Commands {
             Button("Connect to Network Share…") { NetworkShares.shared.showConnectDialog = true }.keyboardShortcut("k")
             Button("Bring In Open Finder Windows as Tabs") { state.importFinderWindows() }
         }
+        CommandGroup(after: .appInfo) {
+            Button("Check for Updates…") { Updater.shared.check(userInitiated: true) }
+        }
         CommandGroup(after: .appSettings) {
             OpenAtLoginToggle()
         }
@@ -217,6 +220,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, QLPreviewPanelDataSour
         MainActor.assumeIsolated { NetworkShares.shared.start() }
         HotKey.register { MainActor.assumeIsolated { AppState.shared.showMainWindow() } }
         NSApp.activate(ignoringOtherApps: true)
+        MainActor.assumeIsolated { Updater.shared.start() }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
