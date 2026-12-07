@@ -208,8 +208,9 @@ struct DetailsView: View {
         .font(.system(size: 12))
         .opacity(item.isHidden ? 0.55 : 1)
         .tag(item.url)
-        .onDrag { NSItemProvider(object: item.url as NSURL) }
-        .modifier(FolderDropTarget(item: item))
+        // itemProvider plugs into the list's native drag support; onDrag/dropDestination on
+        // rows swallow the clicks that select rows and open them on double-click.
+        .itemProvider { NSItemProvider(object: item.url as NSURL) }
     }
 
     private func relativeFolder(_ url: URL, _ root: URL) -> String {
