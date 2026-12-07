@@ -7,6 +7,7 @@ A Windows Explorer–style file manager for macOS, with smart organization built
 ```bash
 ./build.sh            # builds BetterFinder.app in this folder
 ./build.sh --install  # also copies it to /Applications
+./build.sh --publish  # universal build, released on GitHub; installed copies offer the update
 ```
 
 Requires macOS 14+ and the Xcode command-line tools (no full Xcode needed).

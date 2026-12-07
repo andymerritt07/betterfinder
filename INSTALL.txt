@@ -5,13 +5,14 @@ BetterFinder is a Windows Explorer–style file browser for the Mac: one window
 with tabs, a labeled toolbar, smart search, an "Organize" helper, and Windows
 network shares that stay connected.
 
-Requirements: a Mac with an Apple chip (M1 or newer) running macOS 14 Sonoma
+Requirements: any Mac (Apple chip or Intel) running macOS 14 Sonoma
 or later.
 
 
 1. INSTALL
 ----------
-1. Double-click BetterFinder.zip to unzip it (it's usually in Downloads).
+1. Download BetterFinder.zip from https://github.com/andymerritt07/betterfinder/releases/latest
+   and double-click it to unzip it (it's usually in Downloads).
 2. Drag "BetterFinder" into your Applications folder.
 
 
@@ -69,8 +70,9 @@ after sleep or network changes. A green dot means connected.
 
 6. UPDATING OR REMOVING
 -----------------------
-- Update: quit BetterFinder, replace the app in Applications with the new
-  one, then repeat step 2.
+- Update: BetterFinder checks for new versions by itself (at launch and every
+  couple of hours) and asks "Update & Relaunch". You can also choose
+  BetterFinder > Check for Updates... at any time.
 - Remove: quit BetterFinder (menu-bar folder icon > Quit) and drag it from
   Applications to the Trash. If you turned on "Open at Login", switch it off
   first.
