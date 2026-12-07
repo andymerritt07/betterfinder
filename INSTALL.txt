@@ -1,0 +1,88 @@
+BETTERFINDER — INSTALLATION
+===========================
+
+BetterFinder is a Windows Explorer–style file browser for the Mac: one window
+with tabs, a labeled toolbar, smart search, an "Organize" helper, and Windows
+network shares that stay connected.
+
+Requirements: a Mac with an Apple chip (M1 or newer) running macOS 14 Sonoma
+or later.
+
+
+1. INSTALL
+----------
+1. Double-click BetterFinder.zip to unzip it (it's usually in Downloads).
+2. Drag "BetterFinder" into your Applications folder.
+
+
+2. ALLOW IT TO OPEN (first time only)
+-------------------------------------
+BetterFinder isn't from the App Store, so macOS blocks it the first time.
+Use ONE of these options:
+
+  Option A — Terminal (quickest)
+    Open Terminal (Applications > Utilities > Terminal), paste this line,
+    and press Return:
+
+        xattr -dr com.apple.quarantine /Applications/BetterFinder.app
+
+  Option B — System Settings
+    1. Double-click BetterFinder. When macOS says it can't be opened, click Done.
+    2. Open System Settings > Privacy & Security.
+    3. Scroll down and click "Open Anyway" next to BetterFinder.
+    4. Click "Open Anyway" again and enter your Mac password if asked.
+
+After this, BetterFinder opens normally from Applications, Launchpad or Spotlight.
+
+
+3. FIRST LAUNCH
+---------------
+- When you open Desktop, Documents or Downloads, macOS asks if BetterFinder
+  may access them. Click "Allow".
+- Optional: to see every folder without prompts, go to System Settings >
+  Privacy & Security > Full Disk Access and switch on BetterFinder.
+- Optional: turn on "Open at Login" (BetterFinder menu, or the folder icon in
+  the menu bar) so it starts with your Mac and reconnects your network shares.
+
+
+4. CONNECTING TO WINDOWS NETWORK SHARES
+---------------------------------------
+1. Press Command-K (or click "Connect to Share..." at the bottom of the sidebar).
+2. Type the share the Windows way, for example:   \\fileserver\Shared
+   (smb://fileserver/Shared also works.)
+3. Enter your username and password when asked, and tick
+   "Remember this password in my keychain".
+Saved shares appear under "Network" in the sidebar and reconnect on their own
+after sleep or network changes. A green dot means connected.
+
+
+5. HANDY SHORTCUTS
+------------------
+  Option-Command-E   Show BetterFinder from any app
+  Command-T / W      New tab / close tab
+  Command-L          Type a folder path (\\server\share works too)
+  Command-F          Search (try "pdfs last week" or "photos bigger than 5mb")
+  Return             Open        F2      Rename        Space   Quick Look
+  Command-Z          Undo any file change (move, rename, delete, organize)
+  Help menu > Keyboard Shortcuts lists them all.
+
+
+6. UPDATING OR REMOVING
+-----------------------
+- Update: quit BetterFinder, replace the app in Applications with the new
+  one, then repeat step 2.
+- Remove: quit BetterFinder (menu-bar folder icon > Quit) and drag it from
+  Applications to the Trash. If you turned on "Open at Login", switch it off
+  first.
+
+
+TROUBLESHOOTING
+---------------
+- "BetterFinder is damaged and can't be opened": run the Terminal command in
+  step 2, Option A.
+- A folder says "Can't open this folder": click "Open Privacy Settings" and
+  allow BetterFinder, or give it Full Disk Access.
+- A network share shows a key icon: click it and sign in again, ticking
+  "Remember this password in my keychain".
+- A network share shows a warning triangle: the server can't be reached right
+  now (check Wi-Fi or VPN). BetterFinder keeps trying in the background.
