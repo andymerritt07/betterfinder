@@ -281,9 +281,16 @@ enum IconCache {
     private static let cache = NSCache<NSString, NSImage>()
     static func icon(for url: URL) -> NSImage {
         let key = url.path as NSString
-        if let img = cache.object(forKey: key) { return img }
-        let img = NSWorkspace.shared.icon(forFile: url.path)
-        cache.setObject(img, forKey: key)
+        let base: NSImage
+        if let img = cache.object(forKey: key) { base = img } else {
+            base = NSWorkspace.shared.icon(forFile: url.path)
+            cache.setObject(base, forKey: key)
+        }
+        guard let color = FolderColors.shared.color(for: url) else { return base }
+        let tkey = (url.path + "#" + color.rawValue) as NSString
+        if let img = cache.object(forKey: tkey) { return img }
+        let img = FolderColors.tinted(base, color)
+        cache.setObject(img, forKey: tkey)
         return img
     }
 }

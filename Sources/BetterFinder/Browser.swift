@@ -124,6 +124,7 @@ private enum Col {
 
 struct DetailsView: View {
     @ObservedObject var tab: BrowserTab
+    @ObservedObject private var folderColors = FolderColors.shared
     @EnvironmentObject var state: AppState
 
     var body: some View {
@@ -245,6 +246,7 @@ struct FolderDropTarget: ViewModifier {
 
 struct IconGridView: View {
     @ObservedObject var tab: BrowserTab
+    @ObservedObject private var folderColors = FolderColors.shared
     @EnvironmentObject var state: AppState
     private let columns = [GridItem(.adaptive(minimum: 104, maximum: 130), spacing: 8)]
 
@@ -316,9 +318,12 @@ struct FileThumbnail: View {
     let size: CGFloat
     var quickLook = true
     @State private var image: NSImage?
+    @ObservedObject private var folderColors = FolderColors.shared
 
     var body: some View {
-        Image(nsImage: image ?? IconCache.icon(for: url))
+        let tint = folderColors.color(for: url)
+        // A colored folder shows its tinted icon instead of the Quick Look thumbnail.
+        Image(nsImage: (tint == nil ? image : nil) ?? IconCache.icon(for: url))
             .resizable()
             .interpolation(.high)
             .aspectRatio(contentMode: .fit)
@@ -372,6 +377,9 @@ struct ItemMenu: View {
             Button("Extract Here") { state.extract(s.url) }
         }
         Divider()
+        if items.allSatisfy(\.isDirectory) {
+            FolderColorMenu(urls: urls)
+        }
         if let s = single, s.isDirectory {
             Button(state.isPinned(s.url) ? "Unpin from Quick Access" : "Pin to Quick Access") { state.togglePin(s.url) }
             Button("Open in Terminal") { state.openTerminal(at: s.url) }

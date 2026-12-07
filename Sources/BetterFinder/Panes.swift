@@ -61,6 +61,7 @@ struct SidebarView: View {
                 Button("Open in New Tab") { state.openInNewTab(url) }
                 Button(state.isPinned(url) ? "Unpin from Quick Access" : "Pin to Quick Access") { state.togglePin(url) }
                 Button("Organize…") { state.organizeFolder = url }
+                FolderColorMenu(urls: [url])
                 Button("Copy Path") { state.copyPath([url]) }
                 Button("Show in Finder") { state.revealInFinder([url]) }
             }
@@ -134,9 +135,19 @@ struct SidebarRow: View {
     let url: URL
     @EnvironmentObject var state: AppState
     @State private var targeted = false
+    @ObservedObject private var folderColors = FolderColors.shared
 
     var body: some View {
-        Label(Fmt.displayName(url), systemImage: Fmt.symbol(for: url))
+        Label {
+            Text(Fmt.displayName(url))
+        } icon: {
+            let symbol = Fmt.symbol(for: url)
+            if let c = folderColors.color(for: url) {
+                Image(systemName: symbol == "folder" ? "folder.fill" : symbol).foregroundStyle(c.color)
+            } else {
+                Image(systemName: symbol)
+            }
+        }
             .help(Fmt.abbreviatedPath(url))
             .padding(.vertical, 1)
             .background(RoundedRectangle(cornerRadius: 5).strokeBorder(Color.accentColor, lineWidth: targeted ? 2 : 0))

@@ -369,6 +369,8 @@ final class AppState: ObservableObject {
     // MARK: Undo
 
     func register(_ ops: [FileOp], name: String) {
+        // Folder colors follow folders that are renamed or moved here.
+        for op in ops { if case .move(let from, let to) = op { FolderColors.shared.move(from: from, to: to) } }
         guard !ops.isEmpty, let um = undoManager else { return }
         um.registerUndo(withTarget: self) { target in
             MainActor.assumeIsolated { target.reverse(ops, name: name) }
