@@ -2,6 +2,16 @@
 
 A Windows Explorer–style file manager for macOS, with smart organization built in.
 
+## Install or update
+
+Paste into Terminal (Applications > Utilities > Terminal):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/andymerritt07/betterfinder/main/install.sh | bash
+```
+
+After that, BetterFinder checks for new versions by itself and asks before updating.
+
 ## Build & run
 
 ```bash

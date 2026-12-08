@@ -11,6 +11,13 @@ or later.
 
 1. INSTALL
 ----------
+EASIEST: open Terminal (Applications > Utilities > Terminal), paste this
+line and press Return. It installs or updates BetterFinder and opens it, and you
+can skip step 2:
+
+    curl -fsSL https://raw.githubusercontent.com/andymerritt07/betterfinder/main/install.sh | bash
+
+Or by hand:
 1. Download BetterFinder.zip from https://github.com/andymerritt07/betterfinder/releases/latest
    and double-click it to unzip it (it's usually in Downloads).
 2. Drag "BetterFinder" into your Applications folder.
