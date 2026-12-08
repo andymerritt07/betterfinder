@@ -2,6 +2,8 @@
 
 A Windows Explorer–style file manager for macOS, with smart organization built in.
 
+**[Read the full help guide →](GUIDE.md)** (also in the app under Help > BetterFinder Help)
+
 ## Install or update
 
 Paste into Terminal (Applications > Utilities > Terminal):

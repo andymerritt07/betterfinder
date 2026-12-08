@@ -155,6 +155,10 @@ struct AppCommands: Commands {
             }
         }
         CommandGroup(replacing: .help) {
+            Button("BetterFinder Help") {
+                NSWorkspace.shared.open(URL(string: "https://github.com/andymerritt07/betterfinder/blob/main/GUIDE.md")!)
+            }
+            .keyboardShortcut("?", modifiers: .command)
             Button("Keyboard Shortcuts") { showShortcutHelp() }
         }
     }
